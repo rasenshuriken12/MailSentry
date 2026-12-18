@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MailSentry — Email Spam Detector</title>
+<link rel="stylesheet" href="/static/css/style.css?v=2.0.2" />
+<script src="/static/js/app.js?v=2.0.2"></script>
+
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+        <path d="M10 18.5h4"/>
+      </svg>
+    </span>
+    <div>
+      <strong>MailSentry</strong>
+      <span class="brand-sub">Email spam detector · TF-IDF + Logistic Regression</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span id="model-pill" class="pill pill-muted">model: checking…</span>
+    <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Sections">
+    <a href="#dashboard" class="nav-item" data-page="dashboard">Dashboard</a>
+    <a href="#analyze" class="nav-item" data-page="analyze">Analyze Email</a>
+    <a href="#history" class="nav-item" data-page="history">Scan History</a>
+    <a href="#mutations" class="nav-item" data-page="mutations">Mutation Lab</a>
+    <a href="#dataset" class="nav-item" data-page="dataset">Dataset &amp; EDA</a>
+    <a href="#comparison" class="nav-item" data-page="comparison">Model Comparison</a>
+    <a href="#performance" class="nav-item" data-page="performance">Model Performance</a>
+    <a href="#info" class="nav-item" data-page="info">Model Information</a>
+    <div class="nav-note">
+      <p>Runs locally. Scan history stores the messages you analyse on this machine so you can
+      reopen them; nothing is sent to external services and links are never opened.</p>
+    </div>
+  </nav>
+
+  <main id="main" class="main">
+
+    <!-- Dashboard -->
+    <section class="page" id="page-dashboard" hidden>
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p class="lede">Stored counts come from this instance's scan history only. Nothing here is estimated.</p>
+      </div>
+      <div id="dash-empty" class="empty" hidden></div>
+      <div class="grid grid-4" id="dash-stats"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Model status</h2></div>
+          <div id="dash-model"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Decision thresholds</h2></div>
+          <div id="dash-thresholds"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Recent analyses</h2>
+          <a class="link" href="#history">View all</a>
+        </div>
+        <div id="dash-recent"></div>
+      </div>
+    </section>
+
+    <!-- Analyze -->
+    <section class="page" id="page-analyze" hidden>
+      <div class="page-head">
+        <h1>Analyze Message</h1>
+        <p class="lede">Paste an email — subject and body. You get the notebook model's verdict, its
+          probability, the tokens that moved it, link findings and an overall risk band, each kept
+          separate.</p>
+      </div>
+
+      <div class="grid grid-analyze">
+        <div class="card">
+          <div class="card-head">
+            <h2>Email</h2>
+            <div class="samples" id="samples">
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="spam">Sample: spam</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="legit">Sample: ham</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="borderline">Sample: borderline</button>
+            </div>
+          </div>
+          <form id="analyze-form" novalidate>
+            <label class="field">
+              <span class="field-label">Subject</span>
+              <input type="text" id="email-subject" maxlength="400" placeholder="e.g. Your account statement" />
+            </label>
+            <label class="field">
+              <span class="field-label">Body</span>
+              <textarea id="email-body" rows="11" maxlength="40000" placeholder="Paste the email body. HTML is fine — the model was trained on raw text including markup."></textarea>
+              <span class="field-hint"><span id="body-count">0</span> / 40000 characters</span>
+            </label>
+            <div id="analyze-error" class="alert alert-error" hidden></div>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze email</button>
+              <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+              <span class="spinner" id="analyze-spinner" hidden></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-result" id="result-card">
+          <div id="result-empty" class="empty">
+            <p>No analysis yet.</p>
+            <p class="muted">Submit a message to see the verdict, the influential tokens, the link findings and the risk band.</p>
+          </div>
+          <div id="result-body" aria-live="polite" hidden></div>
+        </div>
+      </div>
+
+      <div class="card" id="result-details" hidden></div>
+    </section>
+
+
+    <!-- History -->
+    <section class="page" id="page-history" hidden>
+      <div class="page-head">
+        <h1>Scan History</h1>
+        <p class="lede">Every analysis is stored on this machine so you can reopen it later. Click a
+          subject preview to read the full text with its verdict and scores. Opening a scan never
+          re-runs the analysis, and nothing is sent to external services.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Stored analyses</h2>
+          <div class="row-actions">
+            <select id="history-filter" class="select">
+              <option value="">All classifications</option>
+              <option value="Spam">Spam</option>
+              <option value="Legitimate">Legitimate</option>
+              <option value="Needs Review">Needs Review</option>
+            </select>
+            <button class="btn btn-danger btn-sm" id="history-delete-all">Delete all</button>
+          </div>
+        </div>
+        <div class="history-toolbar">
+          <label class="sr-only" for="history-search">Search stored messages</label>
+          <input type="search" id="history-search" placeholder="Search messages…  (press /)" autocomplete="off" />
+          <label class="sr-only" for="history-sort">Sort order</label>
+          <select id="history-sort" class="select">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="score_desc">Highest score</option>
+            <option value="score_asc">Lowest score</option>
+          </select>
+          <span class="muted" id="history-count"></span>
+        </div>
+        <div id="history-message"></div>
+        <div id="history-list" aria-live="polite"></div>
+        <p class="note" id="history-policy"></p>
+      </div>
+    </section>
+
+    <!-- Mutations -->
+    <section class="page" id="page-mutations" hidden>
+      <div class="page-head">
+        <h1>Mutation Lab</h1>
+        <p class="lede">Four steps: enter a message, choose mutation types, run them, then compare the
+          predictions. Formatting-preserving and text-variation tests are reported separately because
+          they measure different things.</p>
+      </div>
+
+      <div class="grid grid-analyze">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">1</span> Original email</h2></div>
+          <label class="field">
+            <span class="field-label">Subject</span>
+            <input type="text" id="mut-subject" maxlength="400" />
+          </label>
+          <label class="field">
+            <span class="field-label">Body</span>
+            <textarea id="mut-body" rows="10" maxlength="40000"></textarea>
+          </label>
+          <p class="note">Your text is never modified. Every mutation is applied to a copy, and both
+            versions go through the same model.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><span class="step-num">2</span> Choose mutation types</h2>
+            <div class="row-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="mut-select-all">Select all</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="mut-select-none">Clear</button>
+            </div>
+          </div>
+          <div id="mut-groups"></div>
+          <div id="mut-error" class="alert alert-error" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="mut-run">Run selected mutations</button>
+            <span class="spinner" id="mut-spinner" hidden></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><span class="step-num">3</span> Predictions compared</h2></div>
+        <div id="mut-empty" class="empty">
+          <p>No run yet.</p>
+          <p class="muted">Pick at least one mutation type and run it. Each result shows the original
+            and mutated verdicts, both probabilities, the absolute change, and whether the
+            classification moved.</p>
+        </div>
+        <div id="mut-results" hidden></div>
+      </div>
+
+      <div class="card" id="mut-compare-card" hidden>
+        <div class="card-head">
+          <h2><span class="step-num">4</span> Inspect differences</h2>
+          <span class="muted" id="mut-compare-label"></span>
+        </div>
+        <div id="mut-compare"></div>
+      </div>
+    </section>
+
+    <!-- Dataset & EDA -->
+    <section class="page" id="page-dataset" hidden>
+      <div class="page-head">
+        <h1>Dataset &amp; EDA</h1>
+        <p class="lede">What the model was trained on, straight from the notebook: class balance,
+          email-length distributions, the engineered features and the tokens the model leans on.</p>
+      </div>
+      <div id="eda-empty" class="empty" hidden></div>
+      <div id="eda-body" hidden>
+        <div class="grid grid-3" id="eda-cards"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Email length by class</h2>
+            <span class="muted">characters per email</span>
+          </div>
+          <div id="eda-hist-chars"></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Words per email</h2></div>
+            <div id="eda-hist-words"></div>
+          </div>
+          <div class="card" id="eda-sentences-card">
+            <div class="card-head"><h2>Sentences per email</h2></div>
+            <div id="eda-hist-sentences"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Feature correlation</h2><span class="muted">Pearson</span></div>
+            <div id="eda-correlation"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Top TF-IDF terms</h2><span class="muted">mean score by class</span></div>
+            <div id="eda-tokens"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Preprocessing</h2><span class="muted">must match the notebook exactly</span></div>
+          <div id="eda-preprocessing"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model comparison -->
+    <section class="page" id="page-comparison" hidden>
+      <div class="page-head">
+        <h1>Model Comparison</h1>
+        <p class="lede">The four classifiers compared in the notebook, on the same TF-IDF matrix and
+          split. Ranked by precision — a ham email wrongly quarantined is the costly error.</p>
+      </div>
+      <div id="cmp-empty" class="empty" hidden></div>
+      <div id="cmp-body" hidden>
+        <div class="grid grid-4" id="cmp-cards"></div>
+        <div class="card">
+          <div class="card-head"><h2>Accuracy and precision by model</h2><span class="muted" id="cmp-note"></span></div>
+          <div id="cmp-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Full results</h2><span class="muted">click a column header to sort</span></div>
+          <div id="cmp-table"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Why Logistic Regression</h2></div>
+          <div id="cmp-why"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="page" id="page-performance" hidden>
+      <div class="page-head">
+        <h1>Model Performance</h1>
+        <p class="lede">Every figure below is read from the evaluation artifact produced by the
+          training run. No sample or placeholder numbers are used.</p>
+      </div>
+      <div id="perf-empty" class="empty" hidden></div>
+      <div id="perf-body" hidden>
+        <div class="grid grid-4" id="perf-cards"></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Confusion matrix</h2><span class="muted" id="perf-cm-threshold"></span></div>
+            <div id="perf-confusion"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Dataset &amp; splits</h2></div>
+            <div id="perf-dataset"></div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Calibration</h2></div>
+            <div id="perf-calibration"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Review band</h2></div>
+            <div id="perf-review"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Threshold sweep</h2><span class="muted">computed on the tuning split</span></div>
+          <div id="perf-sweep"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Deployed vs leakage-free twin</h2></div>
+          <div id="perf-reference"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model info -->
+    <section class="page" id="page-info" hidden>
+      <div class="page-head">
+        <h1>Model Information</h1>
+        <p class="lede">What the model is, what it was trained on, and what it cannot do.</p>
+      </div>
+      <div id="info-body"></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="drawer-backdrop" id="scan-backdrop" hidden></div>
+<aside class="drawer" id="scan-panel" role="dialog" aria-modal="true" aria-labelledby="scan-panel-title" hidden>
+  <div class="drawer-head">
+    <div>
+      <h2 id="scan-panel-title">Scan detail</h2>
+      <span class="muted" id="scan-panel-sub"></span>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="scan-panel-close">Close</button>
+  </div>
+  <div class="drawer-body" id="scan-panel-body"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="footer">
+  <span>MailSentry {{VERSION}}</span>
+  <span class="footer-sep">·</span>
+  <span>{{BUILD_STAMP}}</span>
+  <span class="footer-sep">·</span>
+  <span>Analysis aid only — not an antivirus, gateway or phishing guarantee.</span>
+</footer>
+
+<script src="/static/js/app.js?v=2.0.0"></script>
+</body>
+</html>

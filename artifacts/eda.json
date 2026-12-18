@@ -1,0 +1,342 @@
+{
+  "source": "computed by app.ml.build_artifacts from data/raw",
+  "generated_at": "2026-12-18T18:05:26+00:00",
+  "dataset": {
+    "name": "SpamAssassin public corpus (20030228)",
+    "rows_raw": 3000,
+    "rows_used": 2955,
+    "duplicates_removed": 45,
+    "columns_raw": [
+      "subject + decoded body",
+      "target"
+    ],
+    "columns_used": [
+      "text",
+      "target (0=ham, 1=spam)"
+    ]
+  },
+  "class_balance": {
+    "ham": 2472,
+    "spam": 483,
+    "spam_share": 0.1635,
+    "imbalance_ratio": 5.12
+  },
+  "length_features": {
+    "num_characters": {
+      "spam": {
+        "label": "spam",
+        "mean": 3659.07,
+        "median": 1784.0,
+        "p90": 6907.8,
+        "max": 126407,
+        "histogram": {
+          "edges": [
+            0,
+            250,
+            500,
+            1000,
+            1500,
+            2000,
+            3000,
+            5000,
+            8000,
+            12000,
+            20000,
+            50000,
+            130000
+          ],
+          "counts": [
+            6,
+            17,
+            106,
+            95,
+            40,
+            60,
+            74,
+            45,
+            16,
+            14,
+            8,
+            2
+          ]
+        }
+      },
+      "ham": {
+        "label": "ham",
+        "mean": 1437.25,
+        "median": 889.0,
+        "p90": 2565.0,
+        "max": 88073,
+        "histogram": {
+          "edges": [
+            0,
+            250,
+            500,
+            1000,
+            1500,
+            2000,
+            3000,
+            5000,
+            8000,
+            12000,
+            20000,
+            50000,
+            130000
+          ],
+          "counts": [
+            260,
+            384,
+            722,
+            473,
+            259,
+            186,
+            111,
+            45,
+            14,
+            9,
+            7,
+            2
+          ]
+        }
+      }
+    },
+    "num_words": {
+      "spam": {
+        "label": "spam",
+        "mean": 395.86,
+        "median": 198.0,
+        "p90": 652.0,
+        "max": 11460,
+        "histogram": {
+          "edges": [
+            0,
+            50,
+            100,
+            200,
+            300,
+            500,
+            750,
+            1000,
+            1500,
+            2500,
+            5000,
+            15000
+          ],
+          "counts": [
+            29,
+            69,
+            146,
+            52,
+            108,
+            40,
+            9,
+            7,
+            9,
+            13,
+            1
+          ]
+        }
+      },
+      "ham": {
+        "label": "ham",
+        "mean": 218.55,
+        "median": 129.0,
+        "p90": 405.9,
+        "max": 14959,
+        "histogram": {
+          "edges": [
+            0,
+            50,
+            100,
+            200,
+            300,
+            500,
+            750,
+            1000,
+            1500,
+            2500,
+            5000,
+            15000
+          ],
+          "counts": [
+            476,
+            494,
+            729,
+            380,
+            216,
+            88,
+            35,
+            31,
+            13,
+            4,
+            6
+          ]
+        }
+      }
+    }
+  },
+  "correlation": {
+    "columns": [
+      "num_chars",
+      "num_words",
+      "target"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.855,
+        0.186
+      ],
+      [
+        0.855,
+        1.0,
+        0.114
+      ],
+      [
+        0.186,
+        0.114,
+        1.0
+      ]
+    ]
+  },
+  "top_tokens": {
+    "spam": [
+      {
+        "token": "font",
+        "ham_mean": 0.000297,
+        "spam_mean": 0.118219,
+        "diff": 0.117922
+      },
+      {
+        "token": "br",
+        "ham_mean": 0.000286,
+        "spam_mean": 0.073774,
+        "diff": 0.073489
+      },
+      {
+        "token": "td",
+        "ham_mean": 0.000106,
+        "spam_mean": 0.058212,
+        "diff": 0.058106
+      },
+      {
+        "token": "tr",
+        "ham_mean": 6.3e-05,
+        "spam_mean": 0.040108,
+        "diff": 0.040045
+      },
+      {
+        "token": "size",
+        "ham_mean": 0.001428,
+        "spam_mean": 0.041438,
+        "diff": 0.040009
+      },
+      {
+        "token": "color",
+        "ham_mean": 0.000237,
+        "spam_mean": 0.038246,
+        "diff": 0.038009
+      },
+      {
+        "token": "width",
+        "ham_mean": 0.000216,
+        "spam_mean": 0.034007,
+        "diff": 0.033792
+      },
+      {
+        "token": "face",
+        "ham_mean": 0.001491,
+        "spam_mean": 0.034259,
+        "diff": 0.032768
+      },
+      {
+        "token": "br br",
+        "ham_mean": 0.0,
+        "spam_mean": 0.031061,
+        "diff": 0.031061
+      },
+      {
+        "token": "font face",
+        "ham_mean": 4e-05,
+        "spam_mean": 0.027066,
+        "diff": 0.027026
+      },
+      {
+        "token": "font font",
+        "ham_mean": 7e-06,
+        "spam_mean": 0.024595,
+        "diff": 0.024588
+      },
+      {
+        "token": "href",
+        "ham_mean": 0.00017,
+        "spam_mean": 0.024727,
+        "diff": 0.024557
+      },
+      {
+        "token": "arial",
+        "ham_mean": 1.7e-05,
+        "spam_mean": 0.024377,
+        "diff": 0.02436
+      },
+      {
+        "token": "align",
+        "ham_mean": 4.2e-05,
+        "spam_mean": 0.023752,
+        "diff": 0.02371
+      },
+      {
+        "token": "href http",
+        "ham_mean": 8.4e-05,
+        "spam_mean": 0.022981,
+        "diff": 0.022897
+      },
+      {
+        "token": "center",
+        "ham_mean": 0.001485,
+        "spam_mean": 0.024243,
+        "diff": 0.022758
+      },
+      {
+        "token": "height",
+        "ham_mean": 0.000204,
+        "spam_mean": 0.022737,
+        "diff": 0.022533
+      },
+      {
+        "token": "table",
+        "ham_mean": 0.000686,
+        "spam_mean": 0.021958,
+        "diff": 0.021271
+      },
+      {
+        "token": "nbsp",
+        "ham_mean": 4.9e-05,
+        "spam_mean": 0.021287,
+        "diff": 0.021238
+      },
+      {
+        "token": "font color",
+        "ham_mean": 4e-06,
+        "spam_mean": 0.021014,
+        "diff": 0.02101
+      }
+    ],
+    "ham": []
+  },
+  "preprocessing": {
+    "steps": [
+      "parse each message (compat32)",
+      "keep text/plain, else text/html",
+      "decode with the part charset",
+      "prepend the Subject",
+      "drop empty and duplicate messages",
+      "TF-IDF: stop_words='english', max_df=0.95, min_df=2, ngram_range=(1,2), max_features=10000"
+    ],
+    "example": {
+      "input": "Subject: You won!\n\n<html><body>Claim now</body></html>",
+      "output": "raw text passed through; the vectoriser lowercases and builds 1-2 grams"
+    },
+    "vocabulary_size": 10000
+  }
+}

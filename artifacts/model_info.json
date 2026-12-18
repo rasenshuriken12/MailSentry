@@ -1,0 +1,44 @@
+{
+  "model_version": "tfidf-lr-spamassassin-1.0.0",
+  "trained_at": "2026-12-17T00:00:00+00:00",
+  "architecture": "TF-IDF (10,000 features, 1-2 grams, English stopwords removed) feeding a Logistic Regression classifier with class_weight='balanced'.",
+  "why_this_model": "Logistic Regression won the notebook's four-model comparison on precision (0.9886) while keeping recall at 0.90. Its weights are readable per token, which is what makes the explanation on the Analyze page exact.",
+  "dataset": {
+    "name": "SpamAssassin public corpus, 20030228 (easy_ham + spam)",
+    "rows_used": 2955,
+    "spam": 483,
+    "ham": 2472,
+    "language": "English",
+    "label_format": "ham | spam (encoded 0 | 1)",
+    "limitations": [
+      "Emails are from 2002-2003; spam tactics and markup have moved on.",
+      "English only.",
+      "Imbalanced: 84% ham, 16% spam, so accuracy alone is misleading.",
+      "45 duplicate messages removed before training (3,000 -> 2,955).",
+      "Text is fed to the model raw, HTML included \u2014 the top spam terms are markup (font, br, td)."
+    ]
+  },
+  "training_process": {
+    "steps": [
+      "Download and extract 20030228_easy_ham and 20030228_spam into data/raw.",
+      "Parse each message, keep text/plain (else text/html), prepend the Subject.",
+      "Drop empty messages and duplicates.",
+      "Engineer num_chars and num_words for EDA only; the model uses TF-IDF.",
+      "Stratified 80/20 split, random_state=42 (2,364 train / 591 test).",
+      "TF-IDF with max_features=10,000, fitted on the training split only.",
+      "Compare Naive Bayes, Logistic Regression, LinearSVC and Random Forest by precision.",
+      "Save the winner plus model_metadata.pkl (model_name, threshold, features, trained_on)."
+    ],
+    "reproduce": "python -m app.ml.build_artifacts"
+  },
+  "known_limitations": [
+    "Bag-of-words: no word order, no sender reputation, no headers, no attachments.",
+    "The model reads HTML markup as a spam signal, so plain-text spam scores lower.",
+    "Explanations show which tokens pushed the score, not intent.",
+    "URL analysis is static string inspection, never a lookup.",
+    "Numbers on the Model Performance page were recorded from the notebook; run build_artifacts to recompute them against your own artifacts."
+  ],
+  "not_in_scope": [
+    "Antivirus scanning, attachment handling, mail-server integration."
+  ]
+}

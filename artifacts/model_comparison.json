@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-18T18:05:26+00:00",
+  "source": "computed by app.ml.build_artifacts \u2014 same split, vectoriser fitted on the training half",
+  "dataset": {
+    "name": "SpamAssassin 20030228",
+    "rows_used": 2955,
+    "spam": 483,
+    "ham": 2472,
+    "split": {
+      "train": 2364,
+      "test": 591,
+      "random_state": 42
+    }
+  },
+  "ranked_by": "precision",
+  "models": [
+    {
+      "algorithm": "LinearSVC",
+      "accuracy": 0.9932,
+      "precision": 1.0,
+      "recall": 0.9588,
+      "f1": 0.9789,
+      "train_seconds": 0.06,
+      "predict_seconds": 0.0,
+      "deployed": false
+    },
+    {
+      "algorithm": "Logistic Regression",
+      "accuracy": 0.9898,
+      "precision": 1.0,
+      "recall": 0.9381,
+      "f1": 0.9681,
+      "train_seconds": 0.05,
+      "predict_seconds": 0.0,
+      "deployed": true
+    },
+    {
+      "algorithm": "Random Forest",
+      "accuracy": 0.9865,
+      "precision": 1.0,
+      "recall": 0.9175,
+      "f1": 0.957,
+      "train_seconds": 4.04,
+      "predict_seconds": 0.125,
+      "deployed": false
+    },
+    {
+      "algorithm": "Naive Bayes",
+      "accuracy": 0.9611,
+      "precision": 1.0,
+      "recall": 0.7629,
+      "f1": 0.8655,
+      "train_seconds": 0.01,
+      "predict_seconds": 0.001,
+      "deployed": false
+    }
+  ],
+  "note": "The notebook's four classifiers, re-run here so the numbers are reproducible. Ranked by precision: a ham email wrongly quarantined is the costly error.",
+  "environment": {
+    "scikit_learn": "1.7.2",
+    "python": "3.13.9"
+  }
+}

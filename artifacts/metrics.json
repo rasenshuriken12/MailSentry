@@ -1,0 +1,313 @@
+{
+  "model_version": "tfidf-lr-spamassassin-1.0.0",
+  "trained_at": "2026-12-18T18:05:26+00:00",
+  "source": "computed by app.ml.build_artifacts from data/raw + models/",
+  "seed": 42,
+  "dataset": {
+    "path": "data/raw",
+    "rows_raw": 3000,
+    "rows_used": 2955,
+    "spam": 483,
+    "ham": 2472,
+    "duplicates_removed": 45,
+    "class_balance": {
+      "spam_share": 0.1635,
+      "ham_share": 0.8365
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 2364,
+      "spam": 386
+    },
+    "calibration": {
+      "rows": 591,
+      "spam": 96
+    },
+    "threshold": {
+      "rows": 0,
+      "spam": 0
+    },
+    "test": {
+      "rows": 591,
+      "spam": 97
+    }
+  },
+  "model": {
+    "type": "TF-IDF + LogisticRegression",
+    "model_name": "Logistic Regression",
+    "vectorizer": {
+      "max_features": 10000,
+      "fitted_on": "training split only"
+    },
+    "artifacts": [
+      "models/spam_model.pkl",
+      "models/tfidf_vectorizer.pkl",
+      "models/model_metadata.pkl"
+    ]
+  },
+  "thresholds": {
+    "spam_threshold": 0.5,
+    "review_threshold": 0.4,
+    "policy": {
+      "spam_threshold": "from models/model_metadata.pkl (the notebook's tuned value)",
+      "review_threshold": "spam threshold minus the 0.10 band width",
+      "review_band_width": 0.1,
+      "tuned_on": "the notebook's sweep; re-checked here on the test split",
+      "chosen_point_on_tuning_split": {
+        "precision": 1.0,
+        "recall": 0.9691,
+        "f1": 0.9843
+      }
+    }
+  },
+  "test_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9949,
+    "precision": 1.0,
+    "recall": 0.9691,
+    "f1": 0.9843,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0309,
+    "false_positives": 0,
+    "false_negatives": 3,
+    "confusion_matrix": {
+      "tn": 494,
+      "fp": 0,
+      "fn": 3,
+      "tp": 94
+    },
+    "support": {
+      "total": 591,
+      "spam": 97,
+      "ham": 494
+    },
+    "flagged_rate": 0.1591,
+    "roc_auc": 0.9996,
+    "brier": 0.0057
+  },
+  "test_metrics_at_default_0_5": {
+    "threshold": 0.5,
+    "accuracy": 0.9949,
+    "precision": 1.0,
+    "recall": 0.9691,
+    "f1": 0.9843,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0309,
+    "false_positives": 0,
+    "false_negatives": 3,
+    "confusion_matrix": {
+      "tn": 494,
+      "fp": 0,
+      "fn": 3,
+      "tp": 94
+    },
+    "support": {
+      "total": 591,
+      "spam": 97,
+      "ham": 494
+    },
+    "flagged_rate": 0.1591,
+    "roc_auc": 0.9996,
+    "brier": 0.0194
+  },
+  "threshold_sweep_on_tuning_split": [
+    {
+      "threshold": 0.3,
+      "precision": 1.0,
+      "recall": 0.9691,
+      "f1": 0.9843,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1591
+    },
+    {
+      "threshold": 0.4,
+      "precision": 1.0,
+      "recall": 0.9691,
+      "f1": 0.9843,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1591
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.9691,
+      "f1": 0.9843,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1591
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 0.9588,
+      "f1": 0.9789,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1574
+    },
+    {
+      "threshold": 0.7,
+      "precision": 1.0,
+      "recall": 0.9485,
+      "f1": 0.9735,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1557
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 0.9278,
+      "f1": 0.9626,
+      "false_positive_rate": 0.0,
+      "flagged_rate": 0.1523
+    }
+  ],
+  "calibration": {
+    "method": "Platt scaling fitted on a 25% slice of the training half",
+    "slope": 2.6781,
+    "intercept": -0.7754,
+    "brier_uncalibrated": 0.0194,
+    "brier_calibrated": 0.0057,
+    "ece_uncalibrated": 0.1062,
+    "ece_calibrated": 0.0078,
+    "reliability_curve": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 493,
+        "mean_predicted": 0.0041,
+        "observed_spam_rate": 0.0061
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 4,
+        "mean_predicted": 0.1225,
+        "observed_spam_rate": 0.0
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 1,
+        "mean_predicted": 0.5008,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 1,
+        "mean_predicted": 0.6329,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 2,
+        "mean_predicted": 0.731,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 3,
+        "mean_predicted": 0.878,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 87,
+        "mean_predicted": 0.9839,
+        "observed_spam_rate": 1.0
+      }
+    ],
+    "reliability_curve_uncalibrated": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 268,
+        "mean_predicted": 0.062,
+        "observed_spam_rate": 0.0
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 178,
+        "mean_predicted": 0.1418,
+        "observed_spam_rate": 0.0
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.3,
+        "count": 42,
+        "mean_predicted": 0.2312,
+        "observed_spam_rate": 0.0476
+      },
+      {
+        "bin_low": 0.3,
+        "bin_high": 0.4,
+        "count": 9,
+        "mean_predicted": 0.3592,
+        "observed_spam_rate": 0.1111
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 1,
+        "mean_predicted": 0.5722,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 3,
+        "mean_predicted": 0.6469,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 13,
+        "mean_predicted": 0.7706,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 34,
+        "mean_predicted": 0.8577,
+        "observed_spam_rate": 1.0
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 43,
+        "mean_predicted": 0.9608,
+        "observed_spam_rate": 1.0
+      }
+    ]
+  },
+  "review_summary": {
+    "needs_review_count": 0,
+    "needs_review_share": 0.0,
+    "spam_share": 0.1591,
+    "legitimate_share": 0.8409,
+    "needs_review_spam_rate": null
+  },
+  "risk_validation": {
+    "formula": "risk_score = 100 * (w * spam_score + (1 - w) * url_component / 100)",
+    "weight_w": 1.0,
+    "weight_source": "URL component reported separately",
+    "auc_test_split": 0.9996,
+    "url_component_only": {
+      "auc_test_split": null
+    },
+    "note": "Scores come from the classifier; link findings are shown as their own panel."
+  },
+  "environment": {
+    "python": "3.13.9",
+    "scikit_learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3"
+  },
+  "runtime_seconds": 11.3
+}
