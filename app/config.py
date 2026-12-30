@@ -47,7 +47,7 @@ class Settings:
     artifact_dir: Path = field(default_factory=lambda: _env_path("MAILSENTRY_ARTIFACT_DIR", BASE_DIR / "artifacts"))
     models_dir: Path = field(default_factory=lambda: _env_path("MAILSENTRY_MODELS_DIR", BASE_DIR / "models"))
     data_dir: Path = field(default_factory=lambda: _env_path("MAILSENTRY_DATA_DIR", BASE_DIR / "data"))
-    database_path: Path = field(default_factory=lambda: _env_path("MAILSENTRY_DB_PATH", BASE_DIR / "storage" / "mailsentry.db"))
+    database_path: Path = field(default_factory=lambda: _env_path("MAILSENTRY_DB_PATH", Path("/tmp/mailsentry.db") if os.getenv("VERCEL") else BASE_DIR / "storage" / "mailsentry.db"))
 
     # Input limits (bytes/chars) - enforced by Pydantic schemas and the API layer.
     max_subject_chars: int = field(default_factory=lambda: _env_int("MAILSENTRY_MAX_SUBJECT_CHARS", 400))

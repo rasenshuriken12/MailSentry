@@ -52,18 +52,21 @@ def analyze(
         else {"available": False, "reason": "Explanation not requested."}
     )
 
-    analysis_id = history_service.record(
-        classification=prediction.decision.classification,
-        spam_score=prediction.decision.spam_score,
-        needs_review=prediction.decision.is_uncertain,
-        risk_band=risk["risk_band"],
-        risk_score=risk["risk_score"],
-        url_count=url_analysis["summary"]["url_count"],
-        subject=subject,
-        model_version=bundle.version,
-        latency_ms=prediction.latency_ms,
-        body=body,
-    )
+    try:
+        analysis_id = history_service.record(
+            classification=prediction.decision.classification,
+            spam_score=prediction.decision.spam_score,
+            needs_review=prediction.decision.is_uncertain,
+            risk_band=risk["risk_band"],
+            risk_score=risk["risk_score"],
+            url_count=url_analysis["summary"]["url_count"],
+            subject=subject,
+            model_version=bundle.version,
+            latency_ms=prediction.latency_ms,
+            body=body,
+        )
+    except Exception:
+        analysis_id = None
 
     return {
         "analysis_id": analysis_id,
